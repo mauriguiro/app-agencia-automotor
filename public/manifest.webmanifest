@@ -1,0 +1,18 @@
+{
+  "name": "AutoControl · Gestión de Agencia Automotor",
+  "short_name": "AutoControl",
+  "description": "Sistema integral de control de stock por patente, clientes, señas, caja, agenda y boletos para agencias automotor.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

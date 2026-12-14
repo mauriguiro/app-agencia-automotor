@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.vercel/
+data/
+instrucciones.docx
+*.docx
+~$*
+~WRL*
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
