@@ -3,6 +3,17 @@
 Todos los cambios notables de **AutoControl Agencia Automotor** se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-12-30
+
+### Corregido
+- **Subida múltiple de fotos sin error HTTP 413 (Vercel 4.5 MB):**
+  - Se agregó optimización y compresión automática en el navegador (`src/utils/imageCompress.ts`, máx. 1600px JPEG) antes de subir cada imagen, reduciendo fotos de cámara móvil de 4–12 MB a ~200–400 KB.
+  - La subida de fotos ahora se realiza de forma secuencial (una por petición) con indicador de progreso en vivo (*"Subiendo foto X de Y..."*) tanto al dar de alta/editar un vehículo como desde el botón **Agregar fotos** de la ficha.
+- **Fotos perdidas al dar de alta un vehículo:**
+  - Corregido el guardado en `handleSaveVehicle` para registrar el vehículo inmediatamente en estado y subir todas sus fotos pendientes de manera segura e incremental.
+  - Corregido el ciclo de vida de las miniaturas de vista previa en `VehicleFormModal` (evitando revocar URLs activas al sumar más fotos).
+  - Ampliado el filtro de archivos de imagen en frontend y backend (`server/app.js`) para aceptar fotos de celulares cuyo MIME type viene vacío pero tienen extensión de imagen válida.
+
 ## [1.2.0] - 2026-12-30
 
 ### Agregado

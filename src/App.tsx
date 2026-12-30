@@ -466,28 +466,43 @@ export default function App() {
     setModalOpen(true);
   };
 
-  const handleSaveVehicle = async (payload: Partial<Vehicle>, pendingPhotos: File[]) => {
+  const upsertVehicle = useCallback((saved: Vehicle) => {
+    setVehicles((prev) => {
+      const exists = prev.some((v) => v.id === saved.id);
+      return exists ? prev.map((v) => (v.id === saved.id ? saved : v)) : [saved, ...prev];
+    });
+  }, []);
+
+  const handleSaveVehicle = async (
+    payload: Partial<Vehicle>,
+    pendingPhotos: File[],
+    onPhotoProgress?: (done: number, total: number) => void
+  ) => {
+    const wasEditing = Boolean(editingVehicle);
     let saved: Vehicle;
     if (editingVehicle) {
       saved = await api.updateVehicle(editingVehicle.id, payload);
     } else {
       saved = await api.createVehicle(payload);
+      // Keep reference in case a photo upload fails partway through so retry updates instead of duplicating
+      setEditingVehicle(saved);
     }
+
+    upsertVehicle(saved);
 
     if (pendingPhotos.length > 0) {
-      saved = await api.uploadPhotos(saved.id, pendingPhotos);
+      saved = await api.uploadPhotos(saved.id, pendingPhotos, onPhotoProgress, upsertVehicle);
+      upsertVehicle(saved);
     }
 
-    setVehicles((prev) => {
-      const exists = prev.some((v) => v.id === saved.id);
-      return exists ? prev.map((v) => (v.id === saved.id ? saved : v)) : [saved, ...prev];
-    });
     setActiveModule('stock');
     setExpandedIds((prev) => ({ ...prev, [saved.id]: true }));
     showToast(
-      editingVehicle
+      wasEditing
         ? `Ficha de ${saved.patente} actualizada.`
-        : `Vehículo ${saved.patente} ingresado al stock.`
+        : pendingPhotos.length > 0
+          ? `Vehículo ${saved.patente} ingresado con ${pendingPhotos.length} foto(s).`
+          : `Vehículo ${saved.patente} ingresado al stock.`
     );
   };
 
@@ -511,10 +526,14 @@ export default function App() {
     }
   };
 
-  const handleUploadPhotos = async (vehicle: Vehicle, files: File[]) => {
+  const handleUploadPhotos = async (
+    vehicle: Vehicle,
+    files: File[],
+    onProgress?: (done: number, total: number) => void
+  ) => {
     try {
-      const updated = await api.uploadPhotos(vehicle.id, files);
-      setVehicles((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
+      const updated = await api.uploadPhotos(vehicle.id, files, onProgress, upsertVehicle);
+      upsertVehicle(updated);
       showToast(`${files.length} foto(s) agregadas a ${vehicle.patente}.`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Error al subir fotos.');

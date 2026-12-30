@@ -13,10 +13,14 @@ import type {
   Vehicle,
   VehicleStatus,
 } from '../types/vehicle';
+import { compressImageFile } from './imageCompress';
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    let message = `Error HTTP ${res.status}`;
+    let message =
+      res.status === 413
+        ? 'La imagen es demasiado pesada para el servidor (máx. 4.5 MB). Probá con otra foto.'
+        : `Error HTTP ${res.status}`;
     try {
       const data = await res.json();
       if (data?.error) message = data.error;
@@ -167,16 +171,33 @@ export const api = {
     return handleResponse<{ ok: boolean; id: string }>(res);
   },
 
-  async uploadPhotos(id: string, files: File[]): Promise<Vehicle> {
-    const formData = new FormData();
-    for (const file of files) {
-      formData.append('fotos', file);
+  async uploadPhotos(
+    id: string,
+    files: File[],
+    onProgress?: (done: number, total: number) => void,
+    onStepResult?: (updated: Vehicle) => void
+  ): Promise<Vehicle> {
+    if (!files.length) {
+      throw new Error('No se seleccionaron imágenes.');
     }
-    const res = await fetch(`/api/vehiculos/${id}/fotos`, {
-      method: 'POST',
-      body: formData,
-    });
-    return handleResponse<Vehicle>(res);
+
+    let latest: Vehicle | null = null;
+    for (let i = 0; i < files.length; i++) {
+      onProgress?.(i, files.length);
+      const optimized = await compressImageFile(files[i]);
+      const formData = new FormData();
+      formData.append('fotos', optimized);
+      const res = await fetch(`/api/vehiculos/${id}/fotos`, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+      latest = await handleResponse<Vehicle>(res);
+      onStepResult?.(latest);
+      onProgress?.(i + 1, files.length);
+    }
+
+    return latest as Vehicle;
   },
 
   async setCoverPhoto(id: string, photoId: string): Promise<Vehicle> {

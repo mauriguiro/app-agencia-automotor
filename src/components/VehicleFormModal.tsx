@@ -34,13 +34,18 @@ import {
   formatThousandsInput,
   stripNonDigits,
 } from '../utils/format';
+import { isImageFile } from '../utils/imageCompress';
 import { PlateBadge } from './PlateBadge';
 
 interface VehicleFormModalProps {
   initialVehicle: Vehicle | null;
   tipoCambioUSD: number;
   onClose: () => void;
-  onSave: (payload: Partial<Vehicle>, pendingPhotos: File[]) => Promise<void>;
+  onSave: (
+    payload: Partial<Vehicle>,
+    pendingPhotos: File[],
+    onPhotoProgress?: (done: number, total: number) => void
+  ) => Promise<void>;
   onDeleteExistingPhoto?: (vehicleId: string, photoId: string) => Promise<void>;
   onSetCoverExistingPhoto?: (vehicleId: string, photoId: string) => Promise<void>;
 }
@@ -147,8 +152,14 @@ export function VehicleFormModal({
 
   // Pending new photos to upload
   const [pendingFiles, setPendingFiles] = useState<Array<{ file: File; preview: string }>>([]);
+  const pendingFilesRef = useRef<Array<{ file: File; preview: string }>>([]);
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    pendingFilesRef.current = pendingFiles;
+  }, [pendingFiles]);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -160,15 +171,15 @@ export function VehicleFormModal({
     };
   }, [onClose]);
 
-  // Clean up object URLs on unmount
+  // Clean up object URLs ONLY on modal unmount (not on every photo addition)
   useEffect(() => {
     return () => {
-      pendingFiles.forEach((p) => URL.revokeObjectURL(p.preview));
+      pendingFilesRef.current.forEach((p) => URL.revokeObjectURL(p.preview));
     };
-  }, [pendingFiles]);
+  }, []);
 
   const addPhotos = (files: FileList | File[]) => {
-    const valid = Array.from(files).filter((f) => f.type.startsWith('image/'));
+    const valid = Array.from(files).filter(isImageFile);
     if (!valid.length) return;
     const mapped = valid.map((file) => ({
       file,
@@ -295,13 +306,15 @@ export function VehicleFormModal({
 
       await onSave(
         payload,
-        pendingFiles.map((p) => p.file)
+        pendingFiles.map((p) => p.file),
+        (done, total) => setUploadProgress({ done, total })
       );
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar la ficha.');
     } finally {
       setSaving(false);
+      setUploadProgress(null);
     }
   };
 
@@ -1082,10 +1095,10 @@ export function VehicleFormModal({
                 >
                   <Upload className="h-9 w-9 text-blue-500 mb-2" />
                   <p className="text-sm font-bold text-slate-800">
-                    Arrastrá fotos acá o hacé clic para seleccionar desde tu PC
+                    Tocá para elegir fotos desde tu celular o PC (o arrastralas acá)
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
-                    Podés subir varias a la vez (JPG, PNG, WEBP). Se guardan en la carpeta local del proyecto.
+                    Podés subir varias fotos juntas (JPG, PNG, WEBP). Se optimizan y suben automáticamente una por una.
                   </p>
                   <input
                     ref={fileInputRef}
@@ -1209,7 +1222,9 @@ export function VehicleFormModal({
               >
                 <Save className="h-4 w-4" />
                 {saving
-                  ? 'Guardando...'
+                  ? uploadProgress
+                    ? `Subiendo foto ${Math.min(uploadProgress.done + 1, uploadProgress.total)} de ${uploadProgress.total}...`
+                    : 'Guardando...'
                   : isEditing
                     ? 'Guardar cambios'
                     : 'Registrar vehículo'}

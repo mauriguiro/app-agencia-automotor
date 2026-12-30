@@ -50,7 +50,11 @@ interface VehicleCardProps {
   onEdit: (vehicle: Vehicle) => void;
   onDelete: (vehicle: Vehicle) => void;
   onStatusChange: (vehicle: Vehicle, nextStatus: VehicleStatus) => void;
-  onUploadPhotos: (vehicle: Vehicle, files: File[]) => Promise<void>;
+  onUploadPhotos: (
+    vehicle: Vehicle,
+    files: File[],
+    onProgress?: (done: number, total: number) => void
+  ) => Promise<void>;
   onSetCoverPhoto: (vehicle: Vehicle, photoId: string) => Promise<void>;
   onDeletePhoto: (vehicle: Vehicle, photoId: string) => Promise<void>;
 }
@@ -87,6 +91,7 @@ export function VehicleCard({
   const [activeTab, setActiveTab] = useState<'ficha' | 'compra' | 'documentacion'>('ficha');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -107,10 +112,14 @@ export function VehicleCard({
   const handleQuickUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setUploading(true);
+    setUploadProgress({ done: 0, total: files.length });
     try {
-      await onUploadPhotos(vehicle, Array.from(files));
+      await onUploadPhotos(vehicle, Array.from(files), (done, total) =>
+        setUploadProgress({ done, total })
+      );
     } finally {
       setUploading(false);
+      setUploadProgress(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
@@ -336,7 +345,13 @@ export function VehicleCard({
                   className="no-print inline-flex flex-col items-center justify-center h-16 px-3 rounded-xl border-2 border-dashed border-slate-300 bg-white text-slate-600 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/40 transition text-xs font-semibold gap-1 cursor-pointer disabled:opacity-50"
                 >
                   <ImagePlus className="h-4 w-4" />
-                  <span>{uploading ? 'Subiendo...' : 'Agregar fotos'}</span>
+                  <span>
+                    {uploading
+                      ? uploadProgress
+                        ? `Subiendo ${Math.min(uploadProgress.done + 1, uploadProgress.total)}/${uploadProgress.total}...`
+                        : 'Subiendo...'
+                      : 'Agregar fotos'}
+                  </span>
                 </button>
               </div>
             </div>

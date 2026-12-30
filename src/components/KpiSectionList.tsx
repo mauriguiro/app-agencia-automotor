@@ -21,7 +21,11 @@ interface KpiSectionListProps {
   onEdit: (vehicle: Vehicle) => void;
   onDelete: (vehicle: Vehicle) => Promise<void>;
   onStatusChange: (vehicle: Vehicle, status: VehicleStatus) => Promise<void>;
-  onUploadPhotos: (vehicle: Vehicle, files: File[]) => Promise<void>;
+  onUploadPhotos: (
+    vehicle: Vehicle,
+    files: File[],
+    onProgress?: (done: number, total: number) => void
+  ) => Promise<void>;
   onSetCoverPhoto: (vehicle: Vehicle, photoId: string) => Promise<void>;
   onDeletePhoto: (vehicle: Vehicle, photoId: string) => Promise<void>;
 }

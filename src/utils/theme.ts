@@ -1,7 +1,7 @@
 export type ThemeMode = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'autocontrol_theme';
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.2.1';
 
 export function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';

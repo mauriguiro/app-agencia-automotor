@@ -49,7 +49,11 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 12 * 1024 * 1024, files: 15 },
   fileFilter: (_req, file, cb) => {
-    if (file.mimetype && file.mimetype.startsWith('image/')) {
+    const isImageMime = Boolean(file.mimetype && file.mimetype.startsWith('image/'));
+    const isImageExt = Boolean(
+      file.originalname && /\.(jpe?g|png|webp|gif|avif|heic|heif|bmp)$/i.test(file.originalname)
+    );
+    if (isImageMime || isImageExt) {
       cb(null, true);
     } else {
       cb(new Error('Solo se permiten archivos de imagen (JPG, PNG, WEBP, etc.)'));
