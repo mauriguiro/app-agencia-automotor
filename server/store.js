@@ -546,7 +546,7 @@ export function sanitizeVehicleInput(body, existing = null) {
     patenteKey,
     marca: String(body.marca ?? existing?.marca ?? '').trim(),
     modelo: String(body.modelo ?? existing?.modelo ?? '').trim(),
-    version: String(body.version ?? existing?.version ?? '').trim(),
+    version: String(body.version ?? existing?.version ?? '').trim().toUpperCase(),
     anio: Number(body.anio ?? existing?.anio ?? new Date().getFullYear()),
     tipo: String(body.tipo ?? existing?.tipo ?? 'Sedán').trim(),
     color: String(body.color ?? existing?.color ?? '').trim(),

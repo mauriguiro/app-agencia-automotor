@@ -8,6 +8,18 @@ export function formatMoney(amount: number | null | undefined, currency: Currenc
   return currency === 'USD' ? `U$S ${formatted}` : `$ ${formatted}`;
 }
 
+export function stripNonDigits(raw: string | number | null | undefined): string {
+  if (raw === null || raw === undefined) return '';
+  const digits = String(raw).replace(/\D/g, '');
+  return digits.replace(/^0+(?=\d)/, '');
+}
+
+export function formatThousandsInput(raw: string | number | null | undefined): string {
+  const digits = stripNonDigits(raw);
+  if (!digits) return '';
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
 export function convertMoney(
   amount: number | null | undefined,
   from: Currency,

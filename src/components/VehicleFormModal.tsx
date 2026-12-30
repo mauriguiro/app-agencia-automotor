@@ -31,6 +31,8 @@ import {
   convertMoney,
   formatMoney,
   formatPatentePreview,
+  formatThousandsInput,
+  stripNonDigits,
 } from '../utils/format';
 import { PlateBadge } from './PlateBadge';
 
@@ -76,7 +78,7 @@ export function VehicleFormModal({
   const [patente, setPatente] = useState(initialVehicle?.patente || '');
   const [marca, setMarca] = useState(initialVehicle?.marca || '');
   const [modelo, setModelo] = useState(initialVehicle?.modelo || '');
-  const [version, setVersion] = useState(initialVehicle?.version || '');
+  const [version, setVersion] = useState((initialVehicle?.version || '').toUpperCase());
   const [anio, setAnio] = useState(String(initialVehicle?.anio || new Date().getFullYear()));
   const [tipo, setTipo] = useState(initialVehicle?.tipo || 'Hatchback');
   const [color, setColor] = useState(initialVehicle?.color || '');
@@ -97,10 +99,10 @@ export function VehicleFormModal({
   // Pricing & purchase
   const [moneda, setMoneda] = useState<Currency>(initialVehicle?.moneda || 'ARS');
   const [precioCompra, setPrecioCompra] = useState(
-    initialVehicle?.precioCompra != null ? String(initialVehicle.precioCompra) : ''
+    initialVehicle?.precioCompra != null ? stripNonDigits(Math.round(initialVehicle.precioCompra)) : ''
   );
   const [precioVenta, setPrecioVenta] = useState(
-    initialVehicle?.precioVenta != null ? String(initialVehicle.precioVenta) : ''
+    initialVehicle?.precioVenta != null ? stripNonDigits(Math.round(initialVehicle.precioVenta)) : ''
   );
   const [fechaIngreso, setFechaIngreso] = useState(
     initialVehicle?.fechaIngreso || new Date().toISOString().slice(0, 10)
@@ -120,7 +122,9 @@ export function VehicleFormModal({
   // Sale info
   const [ventaFecha, setVentaFecha] = useState(initialVehicle?.venta?.fechaVenta || '');
   const [ventaPrecioFinal, setVentaPrecioFinal] = useState(
-    initialVehicle?.venta?.precioFinal != null ? String(initialVehicle.venta.precioFinal) : ''
+    initialVehicle?.venta?.precioFinal != null
+      ? stripNonDigits(Math.round(initialVehicle.venta.precioFinal))
+      : ''
   );
   const [ventaComprador, setVentaComprador] = useState(initialVehicle?.venta?.compradorNombre || '');
   const [ventaTel, setVentaTel] = useState(initialVehicle?.venta?.compradorTelefono || '');
@@ -249,7 +253,7 @@ export function VehicleFormModal({
         patente: formatPatentePreview(patente),
         marca: marca.trim(),
         modelo: modelo.trim(),
-        version: version.trim(),
+        version: version.trim().toUpperCase(),
         anio: Number(anio),
         tipo,
         color: color.trim(),
@@ -435,9 +439,9 @@ export function VehicleFormModal({
                     <input
                       type="text"
                       value={version}
-                      onChange={(e) => setVersion(e.target.value)}
-                      placeholder="Ej. XLS, 2.0 TDI Luxury, 1.2 Pack Plus, Highline, LTZ..."
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      onChange={(e) => setVersion(e.target.value.toUpperCase())}
+                      placeholder="Ej. XLS, 2.0 TDI LUXURY, 1.2 PACK PLUS, HIGHLINE, LTZ..."
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm uppercase text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     />
                   </div>
 
@@ -704,12 +708,12 @@ export function VehicleFormModal({
                       Precio de Compra / Toma ({moneda})
                     </label>
                     <input
-                      type="number"
-                      min={0}
-                      value={precioCompra}
-                      onChange={(e) => setPrecioCompra(e.target.value)}
-                      placeholder="Ej. 6800000"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      type="text"
+                      inputMode="numeric"
+                      value={formatThousandsInput(precioCompra)}
+                      onChange={(e) => setPrecioCompra(stripNonDigits(e.target.value))}
+                      placeholder="Ej. 6.800.000"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     />
                     {precioCompra !== '' && Number(precioCompra) > 0 && (
                       <p className="mt-1 text-[11px] font-medium text-slate-500">
@@ -732,12 +736,12 @@ export function VehicleFormModal({
                       Precio de Venta Publicado ({moneda})
                     </label>
                     <input
-                      type="number"
-                      min={0}
-                      value={precioVenta}
-                      onChange={(e) => setPrecioVenta(e.target.value)}
-                      placeholder="Ej. 8900000"
-                      className="w-full rounded-xl border border-blue-300 bg-blue-50/30 px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      type="text"
+                      inputMode="numeric"
+                      value={formatThousandsInput(precioVenta)}
+                      onChange={(e) => setPrecioVenta(stripNonDigits(e.target.value))}
+                      placeholder="Ej. 8.900.000"
+                      className="w-full rounded-xl border border-blue-300 dark:border-blue-500/40 bg-blue-50/30 dark:bg-blue-950/30 px-3.5 py-2.5 text-sm font-bold tabular-nums text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     />
                     {precioVenta !== '' && Number(precioVenta) > 0 && (
                       <p className="mt-1 text-[11px] font-semibold text-blue-600">
@@ -967,12 +971,12 @@ export function VehicleFormModal({
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <input
-                        type="number"
-                        min={0}
-                        value={ventaPrecioFinal}
-                        onChange={(e) => setVentaPrecioFinal(e.target.value)}
+                        type="text"
+                        inputMode="numeric"
+                        value={formatThousandsInput(ventaPrecioFinal)}
+                        onChange={(e) => setVentaPrecioFinal(stripNonDigits(e.target.value))}
                         placeholder={`Precio final (${moneda})`}
-                        className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold"
+                        className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold tabular-nums"
                       />
                       <input
                         type="text"

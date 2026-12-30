@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
   CheckCircle2,
+  ChevronDown,
   Eye,
   EyeOff,
   FolderOpen,
@@ -37,6 +38,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
 import { FilterBar } from './components/FilterBar';
 import { VehicleCard } from './components/VehicleCard';
+import { KpiSectionList, type KpiSectionId } from './components/KpiSectionList';
 import { VehicleFormModal } from './components/VehicleFormModal';
 import { CurrencyConverterView } from './components/CurrencyConverterView';
 import { SettingsView } from './components/SettingsView';
@@ -105,6 +107,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [selectedKpiSection, setSelectedKpiSection] = useState<KpiSectionId | null>(null);
   const [clientMode, setClientMode] = useState(false);
 
   // Navigation & sidebar state
@@ -952,6 +955,10 @@ export default function App() {
                   label="En Stock Disponibles"
                   value={String(stats.disponibles)}
                   sub={`${stats.reservados} reservado(s)`}
+                  active={selectedKpiSection === 'disponibles'}
+                  onClick={() =>
+                    setSelectedKpiSection((prev) => (prev === 'disponibles' ? null : 'disponibles'))
+                  }
                 />
                 <KpiCard
                   icon={<Wrench className="h-5 w-5 text-amber-600" />}
@@ -959,6 +966,10 @@ export default function App() {
                   label="En Preparación"
                   value={String(stats.preparacion)}
                   sub="Taller / Estética / Papeles"
+                  active={selectedKpiSection === 'preparacion'}
+                  onClick={() =>
+                    setSelectedKpiSection((prev) => (prev === 'preparacion' ? null : 'preparacion'))
+                  }
                 />
                 <KpiCard
                   icon={<ShieldCheck className="h-5 w-5 text-slate-600" />}
@@ -966,6 +977,10 @@ export default function App() {
                   label="Vendidos"
                   value={String(stats.vendidos)}
                   sub={`Total histórico: ${vehicles.length}`}
+                  active={selectedKpiSection === 'vendidos'}
+                  onClick={() =>
+                    setSelectedKpiSection((prev) => (prev === 'vendidos' ? null : 'vendidos'))
+                  }
                 />
                 <KpiCard
                   icon={<Wallet className="h-5 w-5 text-blue-600" />}
@@ -993,8 +1008,72 @@ export default function App() {
                             ? `+ ${formatMoney(stats.stockARS, 'ARS')}`
                             : 'Unidades activas en cartera'
                   }
+                  active={selectedKpiSection === 'activos'}
+                  onClick={() =>
+                    setSelectedKpiSection((prev) => (prev === 'activos' ? null : 'activos'))
+                  }
                 />
               </section>
+
+              {/* Compact Quick List for Selected KPI Card */}
+              {selectedKpiSection && (
+                <KpiSectionList
+                  key={selectedKpiSection}
+                  sectionId={selectedKpiSection}
+                  title={
+                    selectedKpiSection === 'disponibles'
+                      ? 'En Stock Disponibles'
+                      : selectedKpiSection === 'preparacion'
+                        ? 'En Preparación'
+                        : selectedKpiSection === 'vendidos'
+                          ? 'Vendidos'
+                          : isAdmin
+                            ? 'Capital en Stock · Unidades Activas'
+                            : 'Unidades Activas'
+                  }
+                  subtitle="Tocá cualquier unidad para desplegar la ficha completa"
+                  accentIcon={
+                    selectedKpiSection === 'disponibles' ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    ) : selectedKpiSection === 'preparacion' ? (
+                      <Wrench className="h-4 w-4 text-amber-600" />
+                    ) : selectedKpiSection === 'vendidos' ? (
+                      <ShieldCheck className="h-4 w-4 text-slate-600" />
+                    ) : (
+                      <Wallet className="h-4 w-4 text-blue-600" />
+                    )
+                  }
+                  accentBg={
+                    selectedKpiSection === 'disponibles'
+                      ? 'bg-emerald-50'
+                      : selectedKpiSection === 'preparacion'
+                        ? 'bg-amber-50'
+                        : selectedKpiSection === 'vendidos'
+                          ? 'bg-slate-100'
+                          : 'bg-blue-50'
+                  }
+                  vehicles={
+                    selectedKpiSection === 'disponibles'
+                      ? vehicles.filter((v) => v.estado === 'disponible')
+                      : selectedKpiSection === 'preparacion'
+                        ? vehicles.filter((v) => v.estado === 'preparacion')
+                        : selectedKpiSection === 'vendidos'
+                          ? vehicles.filter((v) => v.estado === 'vendido')
+                          : vehicles.filter((v) => v.estado !== 'vendido')
+                  }
+                  isAdmin={isAdmin}
+                  clientMode={clientMode}
+                  displayCurrency={displayCurrency}
+                  tipoCambioUSD={config.tipoCambioUSD}
+                  onClose={() => setSelectedKpiSection(null)}
+                  onEdit={openEditModal}
+                  onDelete={handleDeleteVehicle}
+                  onStatusChange={handleStatusChange}
+                  onUploadPhotos={handleUploadPhotos}
+                  onSetCoverPhoto={(v, photoId) => handleSetCoverPhoto(v.id, photoId)}
+                  onDeletePhoto={(v, photoId) => handleDeletePhoto(v.id, photoId)}
+                />
+              )}
 
               {/* Filter Panel */}
               <FilterBar
@@ -1113,27 +1192,49 @@ function KpiCard({
   label,
   value,
   sub,
+  active,
+  onClick,
 }: {
   icon: React.ReactNode;
   iconBg: string;
   label: string;
   value: string;
   sub: string;
+  active?: boolean;
+  onClick?: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs flex items-start gap-3">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={active}
+      className={`group w-full text-left rounded-2xl border bg-white p-4 shadow-2xs flex items-start gap-3 transition cursor-pointer ${
+        active
+          ? 'border-blue-500 ring-2 ring-blue-500/20 shadow-sm'
+          : 'border-slate-200 hover:border-blue-300 dark:hover:border-blue-500/50 hover:shadow-xs'
+      }`}
+    >
       <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`}>
         {icon}
       </div>
-      <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
-          {label}
-        </p>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+            {label}
+          </p>
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+              active
+                ? 'rotate-180 text-blue-600'
+                : 'text-slate-400 group-hover:text-blue-500'
+            }`}
+          />
+        </div>
         <p className="mt-0.5 text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums truncate">
           {value}
         </p>
         <p className="text-[11px] text-slate-500 truncate">{sub}</p>
       </div>
-    </div>
+    </button>
   );
 }
