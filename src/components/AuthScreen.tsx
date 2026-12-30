@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { Building2, CarFront, Lock, Mail, ShieldCheck, User, Eye, EyeOff } from 'lucide-react';
+import { Building2, CarFront, Lock, Mail, Moon, ShieldCheck, Sun, User, Eye, EyeOff } from 'lucide-react';
 import type { AuthUser } from '../types/vehicle';
 import { api } from '../utils/api';
+import type { ThemeMode } from '../utils/theme';
 
 interface AuthScreenProps {
   needsSetup: boolean;
   storageMode: 'neon' | 'local';
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onAuthenticated: (user: AuthUser) => void;
 }
 
-export function AuthScreen({ needsSetup, storageMode, onAuthenticated }: AuthScreenProps) {
+export function AuthScreen({ needsSetup, storageMode, theme, onToggleTheme, onAuthenticated }: AuthScreenProps) {
   const [nombre, setNombre] = useState('');
   const [agenciaNombre, setAgenciaNombre] = useState('');
   const [email, setEmail] = useState('');
@@ -43,7 +46,25 @@ export function AuthScreen({ needsSetup, storageMode, onAuthenticated }: AuthScr
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex items-center justify-center p-4">
+    <div className="relative min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex items-center justify-center p-4">
+      <button
+        type="button"
+        onClick={onToggleTheme}
+        title={theme === 'dark' ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
+        className="fixed top-4 right-4 inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/80 backdrop-blur-md px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition cursor-pointer"
+      >
+        {theme === 'dark' ? (
+          <>
+            <Sun className="h-4 w-4 text-amber-300" />
+            <span>Modo Claro</span>
+          </>
+        ) : (
+          <>
+            <Moon className="h-4 w-4 text-blue-300" />
+            <span>Modo Oscuro</span>
+          </>
+        )}
+      </button>
       <div className="w-full max-w-md space-y-6">
         {/* Brand */}
         <div className="text-center space-y-2">

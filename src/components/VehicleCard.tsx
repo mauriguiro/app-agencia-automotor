@@ -711,7 +711,7 @@ export function VehicleCard({
                 <button
                   type="button"
                   onClick={() => onEdit(vehicle)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 dark:bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-blue-500 transition cursor-pointer"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                   Editar ficha completa

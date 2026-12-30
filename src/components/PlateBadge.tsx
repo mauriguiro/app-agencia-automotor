@@ -17,7 +17,7 @@ export function PlateBadge({ patente, size = 'md' }: PlateBadgeProps) {
   if (mercosur) {
     return (
       <div
-        className={`inline-flex flex-col overflow-hidden rounded-md border border-slate-300 bg-white shadow-xs select-all shrink-0 ${sizeClasses}`}
+        className={`keep-light inline-flex flex-col overflow-hidden rounded-md border border-slate-300 bg-white shadow-xs select-all shrink-0 ${sizeClasses}`}
         title={`Patente Mercosur: ${patente}`}
       >
         <div className="flex items-center justify-between bg-[#003399] px-1.5 py-[2px] text-[8px] font-bold tracking-widest text-white leading-none">

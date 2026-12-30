@@ -7,15 +7,18 @@ import {
   ChevronRight,
   FileText,
   LogOut,
+  Moon,
   Plus,
   Settings,
   Shield,
+  Sun,
   Users,
   Wallet,
   X,
 } from 'lucide-react';
 import type { AppModuleId, AuthUser } from '../types/vehicle';
 import { formatMoney } from '../utils/format';
+import { APP_VERSION, type ThemeMode } from '../utils/theme';
 
 export interface SidebarModuleItem {
   id: AppModuleId;
@@ -39,6 +42,8 @@ interface SidebarProps {
     pendingAppointments: number;
   };
   tipoCambioUSD: number;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onSelectModule: (id: AppModuleId) => void;
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
@@ -53,6 +58,8 @@ export function Sidebar({
   mobileOpen,
   counts,
   tipoCambioUSD,
+  theme,
+  onToggleTheme,
   onSelectModule,
   onToggleCollapse,
   onCloseMobile,
@@ -135,7 +142,7 @@ export function Sidebar({
   };
 
   const renderNavContent = (isCompact: boolean) => (
-    <div className="flex h-full flex-col bg-slate-900 text-slate-100 select-none">
+    <div className="flex h-full flex-col bg-slate-900 dark:bg-slate-950 text-slate-100 select-none">
       {/* Brand header */}
       <div
         className={`flex items-center border-b border-slate-800 px-3.5 py-4 ${
@@ -152,7 +159,7 @@ export function Sidebar({
                 AutoControl
               </p>
               <p className="text-[10px] font-medium text-slate-400 truncate">
-                Agencia Automotor
+                Agencia Automotor · v{APP_VERSION}
               </p>
             </div>
           )}
@@ -273,6 +280,37 @@ export function Sidebar({
 
       {/* Bottom User & Rate Footer */}
       <div className="border-t border-slate-800 p-3 space-y-2">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          title={theme === 'dark' ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
+          className={`flex w-full items-center rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 py-2 text-xs font-semibold text-slate-200 transition cursor-pointer ${
+            isCompact ? 'justify-center px-1.5' : 'justify-between px-3'
+          }`}
+        >
+          {isCompact ? (
+            theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-amber-300" />
+            ) : (
+              <Moon className="h-4 w-4 text-blue-300" />
+            )
+          ) : (
+            <>
+              <span className="flex items-center gap-2">
+                {theme === 'dark' ? (
+                  <Sun className="h-3.5 w-3.5 text-amber-300" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5 text-blue-300" />
+                )}
+                <span>{theme === 'dark' ? 'Modo Claro' : 'Modo Oscuro'}</span>
+              </span>
+              <span className="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-slate-400">
+                {theme === 'dark' ? 'ON' : 'OFF'}
+              </span>
+            </>
+          )}
+        </button>
+
         <button
           type="button"
           onClick={() => handleSelect('conversor')}

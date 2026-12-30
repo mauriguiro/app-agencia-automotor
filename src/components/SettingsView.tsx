@@ -5,10 +5,12 @@ import {
   Download,
   FolderHeart,
   KeyRound,
+  Moon,
   Plus,
   RefreshCw,
   Save,
   Shield,
+  Sun,
   Trash2,
   TrendingUp,
   UserCheck,
@@ -17,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { AppConfig, AuthUser, UserRole } from '../types/vehicle';
 import { formatMoney } from '../utils/format';
+import { APP_VERSION, type ThemeMode } from '../utils/theme';
 
 interface SettingsViewProps {
   config: AppConfig;
@@ -25,6 +28,8 @@ interface SettingsViewProps {
   storageMode: 'neon' | 'local';
   mediaMode: 'cloudinary' | 'local';
   vehicleCount: number;
+  theme: ThemeMode;
+  onChangeTheme: (mode: ThemeMode) => void;
   onSaveConfig: (payload: Partial<AppConfig>) => Promise<void>;
   onCreateUser: (payload: {
     nombre: string;
@@ -46,6 +51,8 @@ export function SettingsView({
   storageMode,
   mediaMode,
   vehicleCount,
+  theme,
+  onChangeTheme,
   onSaveConfig,
   onCreateUser,
   onUpdateUser,
@@ -132,6 +139,47 @@ export function SettingsView({
           Panel exclusivo de Administrador: gestioná cuentas de vendedores, datos de la agencia y copias de seguridad.
         </p>
       </div>
+
+      {/* APARIENCIA (MODO CLARO / OSCURO) */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
+            {theme === 'dark' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">Apariencia de la Aplicación</h3>
+            <p className="text-xs text-slate-500">
+              Elegí entre Modo Claro o Modo Oscuro (se guarda automáticamente en este dispositivo).
+            </p>
+          </div>
+        </div>
+        <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-bold shrink-0">
+          <button
+            type="button"
+            onClick={() => onChangeTheme('light')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition cursor-pointer ${
+              theme === 'light'
+                ? 'bg-white text-blue-700 shadow-2xs'
+                : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Sun className="h-3.5 w-3.5" />
+            Claro
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeTheme('dark')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition cursor-pointer ${
+              theme === 'dark'
+                ? 'bg-blue-600 text-white shadow-2xs'
+                : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <Moon className="h-3.5 w-3.5" />
+            Oscuro
+          </button>
+        </div>
+      </section>
 
       {/* PANEL DE USUARIOS (ADMIN + VENDEDORES) */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
@@ -440,7 +488,7 @@ export function SettingsView({
           <a
             href="/api/backup/export"
             download
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 dark:bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 dark:hover:bg-blue-500 transition"
           >
             <Download className="h-4 w-4" />
             Descargar respaldo JSON
@@ -450,7 +498,7 @@ export function SettingsView({
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex items-start gap-3">
           <FolderHeart className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
           <div className="text-xs text-slate-600 space-y-1.5">
-            <p className="font-bold text-slate-800">Estado de Infraestructura</p>
+            <p className="font-bold text-slate-800">Estado de Infraestructura · v{APP_VERSION}</p>
             <p>
               Base de datos:{' '}
               <strong className={storageMode === 'neon' ? 'text-emerald-700' : 'text-slate-800'}>

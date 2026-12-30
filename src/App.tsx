@@ -6,9 +6,11 @@ import {
   EyeOff,
   FolderOpen,
   Menu,
+  Moon,
   Plus,
   RefreshCw,
   ShieldCheck,
+  Sun,
   Wallet,
   Wrench,
 } from 'lucide-react';
@@ -30,6 +32,7 @@ import type {
 } from './types/vehicle';
 import { api } from './utils/api';
 import { convertMoney, formatMoney } from './utils/format';
+import { applyTheme, getInitialTheme, type ThemeMode } from './utils/theme';
 import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
 import { FilterBar } from './components/FilterBar';
@@ -116,6 +119,13 @@ export default function App() {
 
   // Global currency display mode
   const [displayCurrency, setDisplayCurrency] = useState<DisplayCurrencyMode>('ORIGINAL');
+
+  // Theme (Light / Dark)
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -645,6 +655,8 @@ export default function App() {
       <AuthScreen
         needsSetup={needsSetup}
         storageMode={storageMode}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onAuthenticated={(user) => {
           setNeedsSetup(false);
           setCurrentUser(user);
@@ -665,7 +677,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
       {/* Collapsible Modular Sidebar */}
       <Sidebar
         currentUser={currentUser}
@@ -674,6 +686,8 @@ export default function App() {
         mobileOpen={mobileMenuOpen}
         counts={sidebarCounts}
         tipoCambioUSD={config.tipoCambioUSD}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onSelectModule={setActiveModule}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -805,6 +819,19 @@ export default function App() {
                 </button>
               )}
 
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={theme === 'dark' ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
+                aria-label={theme === 'dark' ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-slate-800 transition cursor-pointer"
+              >
+                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                <span className="hidden xl:inline">
+                  {theme === 'dark' ? 'Claro' : 'Oscuro'}
+                </span>
+              </button>
+
               {isAdmin && (
                 <button
                   type="button"
@@ -908,6 +935,8 @@ export default function App() {
               storageMode={storageMode}
               mediaMode={mediaMode}
               vehicleCount={vehicles.length}
+              theme={theme}
+              onChangeTheme={setTheme}
               onSaveConfig={handleSaveConfig}
               onCreateUser={handleCreateUser}
               onUpdateUser={handleUpdateUser}

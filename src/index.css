@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:is(.dark, .dark *));
 
 @layer base {
   body {
@@ -7,6 +8,10 @@
 
   .font-plate {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 }
 
@@ -26,16 +31,271 @@
   background: #94a3b8;
 }
 
+html.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/*
+ * Global Dark Mode semantic token layer.
+ * Uses html:where(.dark) => specificity (0,1,1), which overrides light utilities (0,1,0)
+ * while letting any explicit Tailwind `dark:*` utility (0,2,0) take full precedence.
+ * Excludes `.keep-light` (real Mercosur plates) and `.print-document` (white paper preview).
+ */
+@layer utilities {
+  /* Native form controls in dark mode */
+  html:where(.dark) :is(input, select, textarea):where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: #0f172a;
+    color: #f1f5f9;
+    border-color: #334155;
+  }
+  html:where(.dark) :is(input, select, textarea):where(:not(.keep-light, .keep-light *, .print-document, .print-document *))::placeholder {
+    color: #64748b;
+  }
+  html:where(.dark) option:where(:not(.keep-light, .keep-light *)),
+  html:where(.dark) optgroup:where(:not(.keep-light, .keep-light *)) {
+    background-color: #0f172a;
+    color: #f1f5f9;
+  }
+
+  /* Neutral surfaces */
+  html:where(.dark) .bg-white:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: #0f172a;
+  }
+  html:where(.dark) :is(input, select, textarea).bg-white:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: #0b1222;
+  }
+  html:where(.dark) .bg-white\/90:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(15 23 42 / 0.9);
+  }
+  html:where(.dark) .bg-slate-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: #020617;
+  }
+  html:where(.dark) .bg-slate-50\/70:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(15 23 42 / 0.7);
+  }
+  html:where(.dark) .bg-slate-50\/50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(15 23 42 / 0.55);
+  }
+  html:where(.dark) .bg-slate-100:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: #1e293b;
+  }
+  html:where(.dark) .bg-slate-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: #334155;
+  }
+
+  /* Hover & focus neutral surfaces */
+  html:where(.dark) .hover\:bg-slate-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: #1e293b;
+  }
+  html:where(.dark) .hover\:bg-slate-50\/70:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: rgb(30 41 59 / 0.7);
+  }
+  html:where(.dark) .hover\:bg-slate-100:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: #1e293b;
+  }
+  html:where(.dark) .hover\:bg-slate-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: #334155;
+  }
+  html:where(.dark) .focus\:bg-white:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):focus {
+    background-color: #0f172a;
+  }
+
+  /* Neutral borders & dividers */
+  html:where(.dark) .border-slate-100:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: #1e293b;
+  }
+  html:where(.dark) .border-slate-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: #1e293b;
+  }
+  html:where(.dark) .border-slate-200\/80:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: rgb(30 41 59 / 0.85);
+  }
+  html:where(.dark) .border-slate-300:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: #334155;
+  }
+  html:where(.dark) .divide-slate-100:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) > :not(:last-child) {
+    border-color: #1e293b;
+  }
+  html:where(.dark) .divide-slate-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) > :not(:last-child) {
+    border-color: #1e293b;
+  }
+
+  /* Neutral text hierarchy */
+  html:where(.dark) .text-slate-900:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #f8fafc;
+  }
+  html:where(.dark) .text-slate-800:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #f1f5f9;
+  }
+  html:where(.dark) .text-slate-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #cbd5e1;
+  }
+  html:where(.dark) .text-slate-600:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #94a3b8;
+  }
+  html:where(.dark) .text-slate-500:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #94a3b8;
+  }
+  html:where(.dark) .hover\:text-slate-800:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    color: #f8fafc;
+  }
+  html:where(.dark) .hover\:text-slate-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    color: #e2e8f0;
+  }
+  html:where(.dark) .hover\:text-slate-600:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    color: #cbd5e1;
+  }
+
+  /* Semantic soft panels & badges: Blue */
+  html:where(.dark) .bg-blue-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .bg-blue-50\/50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(37 99 235 / 0.16);
+  }
+  html:where(.dark) .hover\:bg-blue-50\/40:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: rgb(37 99 235 / 0.12);
+  }
+  html:where(.dark) .hover\:bg-blue-100:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: rgb(37 99 235 / 0.25);
+  }
+  html:where(.dark) .border-blue-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: rgb(59 130 246 / 0.35);
+  }
+  html:where(.dark) .text-blue-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #60a5fa;
+  }
+  html:where(.dark) .text-blue-900:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #bfdbfe;
+  }
+  html:where(.dark) .text-blue-600:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #60a5fa;
+  }
+
+  /* Semantic soft panels & badges: Indigo */
+  html:where(.dark) .bg-indigo-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(99 102 241 / 0.18);
+  }
+  html:where(.dark) .border-indigo-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .border-indigo-300:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: rgb(129 140 248 / 0.4);
+  }
+  html:where(.dark) .text-indigo-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .text-indigo-600:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #a5b4fc;
+  }
+
+  /* Semantic soft panels & badges: Emerald */
+  html:where(.dark) .bg-emerald-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(16 185 129 / 0.15);
+  }
+  html:where(.dark) .bg-emerald-50\/70:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .bg-emerald-50\/50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(16 185 129 / 0.12);
+  }
+  html:where(.dark) .hover\:bg-emerald-100:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: rgb(16 185 129 / 0.25);
+  }
+  html:where(.dark) .border-emerald-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: rgb(16 185 129 / 0.35);
+  }
+  html:where(.dark) .text-emerald-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .text-emerald-600:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #34d399;
+  }
+  html:where(.dark) .text-emerald-700\/70:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: rgb(52 211 153 / 0.8);
+  }
+  html:where(.dark) .text-emerald-900:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .text-emerald-950:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #a7f3d0;
+  }
+
+  /* Semantic soft panels & badges: Amber */
+  html:where(.dark) .bg-amber-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(245 158 11 / 0.15);
+  }
+  html:where(.dark) .border-amber-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: rgb(245 158 11 / 0.35);
+  }
+  html:where(.dark) .text-amber-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .text-amber-600:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #fbbf24;
+  }
+  html:where(.dark) .text-amber-800:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .text-amber-900:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #fde68a;
+  }
+
+  /* Semantic soft panels & badges: Rose */
+  html:where(.dark) .bg-rose-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(244 63 94 / 0.15);
+  }
+  html:where(.dark) .hover\:bg-rose-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: rgb(244 63 94 / 0.2);
+  }
+  html:where(.dark) .hover\:bg-rose-100:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)):hover {
+    background-color: rgb(244 63 94 / 0.26);
+  }
+  html:where(.dark) .border-rose-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: rgb(244 63 94 / 0.35);
+  }
+  html:where(.dark) .text-rose-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .text-rose-600:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #fb7185;
+  }
+  html:where(.dark) .text-rose-800:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #fda4af;
+  }
+
+  /* Semantic soft panels & badges: Sky / Purple / Violet */
+  html:where(.dark) .bg-sky-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(14 165 233 / 0.15);
+  }
+  html:where(.dark) .border-sky-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: rgb(14 165 233 / 0.35);
+  }
+  html:where(.dark) .text-sky-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #38bdf8;
+  }
+  html:where(.dark) .bg-purple-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .bg-violet-50:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    background-color: rgb(168 85 247 / 0.16);
+  }
+  html:where(.dark) .border-purple-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .border-violet-200:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    border-color: rgb(168 85 247 / 0.35);
+  }
+  html:where(.dark) .text-purple-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)),
+  html:where(.dark) .text-violet-700:where(:not(.keep-light, .keep-light *, .print-document, .print-document *)) {
+    color: #c084fc;
+  }
+
+  /* Soft elevation for white paper document preview in dark mode */
+  html:where(.dark) .print-document {
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.55);
+    border-color: #334155;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background: #ffffff !important;
+    color: #0f172a !important;
   }
   .print-document {
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
   }
 }

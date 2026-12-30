@@ -116,7 +116,7 @@ export function FilterBar({
                 onClick={() => update('estado', tab.value)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                   active
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-xs'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
